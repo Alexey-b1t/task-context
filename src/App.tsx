@@ -1,6 +1,6 @@
 import { useState } from 'react';
 import { data, IItem } from './data';
-import './styles.css';
+import { ThemeProvider, useTheme } from './Context';
 
 type Theme = 'light' | 'dark';
 
@@ -11,30 +11,42 @@ export function App() {
         setCurrentTheme(currentTheme === 'light' ? 'dark' : 'light');
     }
 
+    return (
+        <ThemeProvider theme={currentTheme}>
+            <AppContent changeTheme={changeTheme} currentTheme={currentTheme} />
+        </ThemeProvider>
+    );
+}
+
+function AppContent({
+    changeTheme,
+    currentTheme,
+}: {
+    changeTheme: () => void;
+    currentTheme: Theme;
+}) {
     const className = `app app_${currentTheme}`;
     return (
         <div className={className}>
             <button onClick={changeTheme}>Toggle theme</button>
-            <List theme={currentTheme} data={data} />
+            {/* Убрали пропс theme */}
+            <List data={data} />
         </div>
     );
 }
 
-function List(props: { theme: Theme; data: IItem[] }) {
+function List(props: { data: IItem[] }) {
     return (
         <div>
-            {data.map((item) => (
-                <ListItem
-                    theme={props.theme}
-                    caption={item.name}
-                    key={item.id}
-                />
+            {props.data.map((item) => (
+                <ListItem caption={item.name} key={item.id} />
             ))}
         </div>
     );
 }
 
-function ListItem(props: { theme: Theme; caption: string }) {
-    const className = `listItem listItem_${props.theme}`;
+function ListItem(props: { caption: string }) {
+    const theme = useTheme();
+    const className = `listItem listItem_${theme}`;
     return <div className={className}>{props.caption}</div>;
 }
